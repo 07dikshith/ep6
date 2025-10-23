@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Donation Form</title>
+    <!-- Include the jQuery library -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Link to your custom CSS file -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    $(document).ready(function() {
+    let selectedAmount = 0;
+
+    $(".amount-btn").click(function() {
+        $(".amount-btn").removeClass("selected");
+        $(this).addClass("selected");
+        $("#customAmount").val("");
+        selectedAmount = $(this).data("amount");
+    });
+
+    $("#customAmount").keyup(function() {
+        $(".amount-btn").removeClass("selected");
+        const customVal = $(this).val();
+        selectedAmount = customVal ? parseFloat(customVal) : 0;
+    });
+
+    $("#donation-form").submit(function(event) {
+        event.preventDefault();
+        $("#messages").html("").removeClass("success-message error");
+        $(".error").hide();
+
+        let isValid = true;
+        const fullName = $("#fullName").val();
+        const email = $("#email").val();
+
+        if (fullName.trim() === "") {
+            $("#fullName").after("<span class='error'>Please enter your full name.</span>");
+            $(".error").show();
+            isValid = false;
+        }
+
+        if (email.trim() === "") {
+            $("#email").after("<span class='error'>Please enter your email address.</span>");
+            $(".error").show();
+            isValid = false;
+        } else if (!isValidEmail(email)) {
+            $("#email").after("<span class='error'>Please enter a valid email address.</span>");
+            $(".error").show();
+            isValid = false;
+        }
+
+        if (selectedAmount <= 0 || isNaN(selectedAmount)) {
+            $("#customAmount").after("<span class='error'>Please select or enter a donation amount.</span>");
+            $(".error").show();
+            isValid = false;
+        }
+
+        if (isValid) {
+            $("#messages").addClass("success-message").html(`Thank you, ${fullName}! Your donation of $${selectedAmount} has been received.`);
+            console.log("Donation Details:", { fullName: fullName, email: email, amount: selectedAmount });
+            setTimeout(() => {
+                $("#donation-form")[0].reset();
+                $(".amount-btn").removeClass("selected");
+                $("#messages").html("");
+            }, 3000);
+        }
+    });
+
+    function isValidEmail(email) {
+        const regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+        return regex.test(email);
+    }
+});
+
+    <div class="donation-container">
+        <form id="donation-form">
+            <h1>Make a Donation</h1>
+            <div id="messages"></div>
+
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Donation Amount</label>
+                <div class="amount-options">
+                    <button type="button" class="amount-btn" data-amount="25">$25</button>
+                    <button type="button" class="amount-btn" data-amount="50">$50</button>
+                    <button type="button" class="amount-btn" data-amount="100">$100</button>
+                </div>
+                <div class="custom-amount-group">
+                    <label for="customAmount">Other Amount ($)</label>
+                    <input type="number" id="customAmount" name="customAmount" min="1" step="1">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" id="donate-btn">Donate Now</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Link to your custom jQuery script -->
+    <script src="script.js"></script>
+
+</body>
+</html>
